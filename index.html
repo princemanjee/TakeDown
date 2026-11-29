@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reclaim Takedown Kit</title>
+<meta name="description" content="Free, private help writing takedown and removal requests for leaked, stolen or non-consensual content. Everything stays in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one guided column (situation, questions, notice, where to send) with the notice preview beside the questions on wide screens.
+   Single calm dark look: near-black, emerald for go, teal for links, copper for warnings and blanks. */
+:root{
+  --bg:#07090a; --panel:#0f1614; --panel2:#14201d; --text:#eef3f1; --muted:#a0b2ac; --line:#22322e;
+  --copper:#d2733e; --copper-deep:#8a3f18; --emerald:#1aa874; --emerald-deep:#0b5e40; --teal:#45c2b5;
+  --paper:#fbfaf7; --paper-ink:#1b1d1c; --blank:#a04a1f;
+  --sans:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15.5px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;display:flex;flex-direction:column;gap:22px}
+.hero{display:flex;flex-direction:column;gap:10px;max-width:780px}
+.brand{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--emerald)}
+h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:0;font-size:19px;font-weight:600;text-wrap:balance}
+h3{margin:0;font-size:15.5px;font-weight:600}
+.lead{font-size:17px;color:var(--muted);margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pill{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--muted)}
+.step-n{font-family:var(--mono);font-size:12px;color:var(--copper);letter-spacing:.1em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card > .hint{margin:.3rem 0 1rem;color:var(--muted);font-size:14px}
+.situations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:860px){.situations{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.situations{grid-template-columns:1fr}}
+.sit{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer}
+.sit b{font-size:15px}
+.sit span{font-size:13.5px;color:var(--muted)}
+.sit[aria-pressed="true"]{border-color:var(--emerald);background:rgba(26,168,116,.12)}
+.sit.minor[aria-pressed="true"]{border-color:var(--copper);background:rgba(210,115,62,.12)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:920px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields .full{grid-column:1/-1}
+@media (max-width:520px){.fields{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);min-width:0}
+label b{color:var(--text);font-weight:500}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=date],select,textarea{
+  font:inherit;font-size:14.5px;color:var(--text);background:#0a100e;border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+textarea{min-height:84px;resize:vertical;font-family:var(--mono);font-size:13px}
+.radio{display:flex;gap:16px;flex-wrap:wrap;grid-column:1/-1}
+.radio label,.check{flex-direction:row;align-items:flex-start;gap:8px;color:var(--text);font-size:14px}
+.check input{margin-top:3px}
+.info{font-size:14px;background:rgba(69,194,181,.08);border:1px solid rgba(69,194,181,.3);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.warn{font-size:14px;background:rgba(210,115,62,.1);border:1px solid rgba(210,115,62,.4);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.info p,.warn p{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:inherit;font-size:13.5px;font-weight:500;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--emerald);border-color:var(--emerald);color:#03140d}
+.when{margin:.6rem 0 0;font-size:13.5px;color:var(--muted)}
+.paper{background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:26px 28px;max-height:72vh;overflow:auto}
+.paper pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper .blank{color:var(--blank);background:rgba(160,74,31,.08)}
+.sticky{position:sticky;top:max(12px,env(safe-area-inset-top,0px))}
+@media (max-width:920px){.sticky{position:static}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{font:inherit;font-weight:600;font-size:14.5px;border-radius:999px;padding:11px 20px;border:1px solid transparent;cursor:pointer;color:#fff}
+.btn.primary{background:linear-gradient(135deg,var(--emerald),var(--emerald-deep))}
+.btn.second{background:linear-gradient(135deg,var(--copper),var(--copper-deep))}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#status{font-size:13.5px;color:var(--emerald);min-height:1.3em;margin:.5rem 0 0}
+#status.err{color:#f0a57c}
+.progress{font-size:13.5px;color:var(--muted);margin:.4rem 0 0}
+.steps{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:10px}
+.steps li::marker{color:var(--copper);font-weight:600}
+.steps p{margin:.15rem 0 0;color:var(--muted);font-size:14px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.link{display:flex;flex-direction:column;gap:3px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--text)}
+.link b{color:var(--teal)}
+.link span{font-size:13px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:16px}
+footer p{margin:0;max-width:90ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="brand">Reclaim · free takedown kit</p>
+    <h1>Get your content taken down, in plain steps.</h1>
+    <p class="lead">Pick what happened, answer a few questions, and get the exact notice to send, a PDF of it, and where to send it. You send it yourself, in your own name or through someone you’ve authorized in writing.</p>
+    <div class="pills"><span class="pill">Free</span><span class="pill">No account</span><span class="pill">Nothing you type leaves your browser</span><span class="pill">US law and major platforms</span></div>
+  </header>
+
+  <section class="card" aria-labelledby="h1s">
+    <p class="step-n">STEP 1</p>
+    <h2 id="h1s">What happened?</h2>
+    <div class="situations" id="sits" role="group" aria-label="Situation">
+      <button type="button" class="sit" data-s="leak" aria-pressed="false"><b>My content was stolen or leaked</b><span>Paid or private photos or videos reposted without permission.</span></button>
+      <button type="button" class="sit" data-s="ncii" aria-pressed="false"><b>Intimate images were shared without my consent</b><span>Including fakes and AI-made images of me.</span></button>
+      <button type="button" class="sit" data-s="consent" aria-pressed="false"><b>I agreed once, but I want it gone now</b><span>Content I consented to, then changed my mind about.</span></button>
+      <button type="button" class="sit" data-s="imp" aria-pressed="false"><b>Someone is pretending to be me</b><span>A fake account using my name or photos.</span></button>
+      <button type="button" class="sit" data-s="own" aria-pressed="false"><b>I want my own posts and accounts gone</b><span>Content I posted myself and now regret.</span></button>
+      <button type="button" class="sit minor" data-s="minor" aria-pressed="false"><b>Images of me from when I was under 18</b><span>Even if you’re an adult now.</span></button>
+    </div>
+  </section>
+
+  <section class="card" id="minorCard" hidden aria-labelledby="hmin">
+    <h2 id="hmin">Use these services instead. They’re built for exactly this.</h2>
+    <p class="hint">Images of anyone under 18 are handled by child-safety services with direct lines to the platforms. You don’t need to write a notice yourself.</p>
+    <div class="links">
+      <a class="link" href="https://takeitdown.ncmec.org/" target="_blank" rel="noopener"><b>Take It Down (NCMEC)</b><span>Free and anonymous. Works even if you’re an adult now and the images are of you under 18.</span></a>
+      <a class="link" href="https://support.google.com/websearch/contact/content_removal_form" target="_blank" rel="noopener"><b>Google Search report form</b><span>Google says to use this form for under-18 images, whatever product they appear on.</span></a>
+    </div>
+  </section>
+
+  <div id="flow" hidden>
+    <div class="col">
+      <section class="card" id="explain" aria-labelledby="hx"></section>
+
+      <div class="grid">
+        <div class="col">
+          <section class="card" aria-labelledby="h2s">
+            <p class="step-n">STEP 2</p>
+            <h2 id="h2s">About you</h2>
+            <p class="hint">Recipients often forward notices to the person who posted the content. To keep your home address private, use a PO box or virtual mailbox and an email you don’t mind sharing.</p>
+            <div class="fields">
+              <div class="radio" role="radiogroup" aria-label="Who is sending">
+                <label><input type="radio" name="filer" value="self" checked> I’m sending this myself</label>
+                <label><input type="radio" name="filer" value="agent"> I’m helping someone, with their written permission</label>
+              </div>
+              <label><b>Your full legal name</b><input type="text" id="name" autocomplete="off"></label>
+              <label class="agent-only"><b>Name of the person you’re helping</b><input type="text" id="forName" autocomplete="off"></label>
+              <label><b>Name or handle you publish under (optional)</b><input type="text" id="handle" autocomplete="off"></label>
+              <label><b>Email</b><input type="email" id="email" autocomplete="off"></label>
+              <label><b>Phone (optional)</b><input type="tel" id="phone" autocomplete="off"></label>
+              <label class="full need-address"><b>Mailing address</b><span>Required on copyright notices.</span><input type="text" id="address" autocomplete="off"></label>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="h3s">
+            <p class="step-n">STEP 3</p>
+            <h2 id="h3s">About the content</h2>
+            <p class="hint">Use the exact page address that shows each item, not a site’s home page. One per line.</p>
+            <div class="fields">
+              <label class="f-site"><b>Site or platform name</b><input type="text" id="site"></label>
+              <label class="f-date"><b>Today’s date</b><input type="date" id="date"></label>
+              <label class="full f-urls"><b>Where it is (page links)</b><textarea id="urls"></textarea></label>
+              <label class="full f-desc"><b>What it is</b><span>A short description of each item, enough for a reviewer to recognize it. No need to attach the images.</span><textarea id="desc"></textarea></label>
+              <label class="full f-orig"><b>Where you originally published it (if anywhere)</b><input type="url" id="orig" placeholder="https://..."></label>
+              <label class="f-host"><b>Hosting company (for escalation)</b><input type="text" id="host"></label>
+              <label class="f-first"><b>Date you first contacted the site</b><input type="date" id="first"></label>
+              <label class="full f-fake"><b>Fake account link</b><input type="url" id="fake"></label>
+              <label class="full f-real"><b>Your real accounts (one per line)</b><textarea id="real"></textarea></label>
+              <label class="full f-doing"><b>What the fake account is doing</b><textarea id="doing" placeholder="Selling my content, messaging my followers as me..."></textarea></label>
+              <label class="full f-account"><b>Your username on that site</b><input type="text" id="account"></label>
+              <label class="full f-state"><b>Where you live (for privacy-law requests)</b><select id="region"><option value="">Somewhere else / not sure</option><option value="ca">California</option><option value="eu">European Union or UK</option></select></label>
+              <label class="check full f-owncopy"><input type="checkbox" id="owncopy"> I made this content myself and never sold or licensed it to this site</label>
+            </div>
+          </section>
+        </div>
+
+        <div class="col sticky">
+          <section class="card" aria-labelledby="h4s">
+            <p class="step-n">STEP 4</p>
+            <h2 id="h4s">Your notice</h2>
+            <div class="tabs" id="tabs" role="group" aria-label="Notice"></div>
+            <p class="when" id="when"></p>
+            <div class="paper" style="margin-top:12px"><pre id="out"></pre></div>
+            <p class="progress" id="progress"></p>
+            <label class="check" style="margin-top:12px"><input type="checkbox" id="attest"> <span id="attestText"></span></label>
+            <div class="actions">
+              <button class="btn primary" type="button" id="pdf" disabled>Download PDF</button>
+              <button class="btn ghost" type="button" id="copy" disabled>Copy the text</button>
+            </div>
+            <p id="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="h5s">
+        <p class="step-n">STEP 5</p>
+        <h2 id="h5s">Where to send it, in order</h2>
+        <ol class="steps" id="where"></ol>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="hsup">
+    <h2 id="hsup">Support and other tools</h2>
+    <p class="hint">Free services that work alongside the notices.</p>
+    <div class="links">
+      <a class="link" href="https://stopncii.org/" target="_blank" rel="noopener"><b>StopNCII.org</b><span>For adults in intimate images. Makes a fingerprint of the image on your device (the image isn’t uploaded) so partner platforms can block it.</span></a>
+      <a class="link" href="https://reportcontent.google.com/forms/ncii" target="_blank" rel="noopener"><b>Google intimate image removal</b><span>Covers images shared without consent, including ones you once agreed to and no longer want online.</span></a>
+      <a class="link" href="https://takeitdown.ftc.gov" target="_blank" rel="noopener"><b>FTC Take It Down complaints</b><span>Report a platform that didn’t remove intimate images within 48 hours of a valid request.</span></a>
+      <a class="link" href="https://takeitdown.ncmec.org/" target="_blank" rel="noopener"><b>Take It Down (NCMEC)</b><span>For images of anyone under 18.</span></a>
+      <a class="link" href="https://cybercivilrights.org/" target="_blank" rel="noopener"><b>Cyber Civil Rights Initiative</b><span>Support for people facing image-based abuse.</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <p>Privacy: this page runs entirely in your browser. What you type isn’t sent to us or saved anywhere unless you download or copy it. The PDF tool loads from a public code library, and no form data is sent with it.</p>
+    <p>This is a self-help tool, not legal advice. Notices include statements made under penalty of perjury, and knowingly false copyright claims can make the sender liable for damages, so only send notices about content that’s yours or that you’re authorized to act on. Facts checked November 2026: TAKE IT DOWN Act (47 U.S.C. 223a), DMCA notice elements (17 U.S.C. 512(c)(3)), Google, StopNCII and FTC pages.</p>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var LINE = "________________________________", LONG = LINE + "________________", SHORT = "____________________";
+  var sit = null, cur = null;
+
+  // ---------- helpers ----------
+  function v(id){ var e = $(id); return e ? e.value.trim() : ""; }
+  function fmt(s){ if (!s) return ""; var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}); }
+  function B(val, label, long){ return val ? val : { b: label === "date" ? SHORT : (long ? LONG : LINE), label: label }; }
+  function L(){ return Array.prototype.slice.call(arguments); }
+  function list(id, min, label){
+    var a = v(id).split(/\n+/).map(function(s){ return s.trim(); }).filter(Boolean), o = [];
+    for (var i = 0; i < Math.max(a.length, min); i++) o.push(L((i+1) + ". ", a[i] ? a[i] : { b: LONG, label: label }));
+    return o;
+  }
+  function para(id, min, label){
+    var a = v(id).split(/\n+/).map(function(s){ return s.trim(); }).filter(Boolean);
+    if (a.length) return a.map(function(s){ return L(s); });
+    var o = []; for (var i = 0; i < min; i++) o.push(L({ b: LONG, label: i === 0 ? label : "" })); return o;
+  }
+  function agent(){ return document.querySelector("input[name=filer]:checked").value === "agent"; }
+  function me(){ return B(v("name"), "your full legal name"); }
+  function who(){ // the person the content is about
+    if (!agent()) return null;
+    var f = v("forName"), h = v("handle");
+    return f ? f + (h ? ", known online as " + h : "") : (h ? "the person known online as " + h : null);
+  }
+  function date(){ return B(fmt(v("date")), "date"); }
+  function contactBlock(addr){
+    var o = [ L("Name: ", me()) ];
+    if (agent()) o.push(L("Acting with written authorization for: ", who() ? who() : { b: LINE, label: "name of the person" }));
+    if (addr) o.push(L("Mailing address: ", B(v("address"), "mailing address", true)));
+    if (v("phone")) o.push(L("Phone: " + v("phone")));
+    o.push(L("Email: ", B(v("email"), "email")));
+    return o;
+  }
+  function sign(){ return [ L("Signature: /s/ ", B(v("name"), "type your full name")), L("Date: ", date()) ]; }
+  function owner(){ return agent() ? "the copyright owner I represent" : "me"; }
+  function workLine(){
+    var h = v("handle");
+    return L("Original photographs and/or videos created and owned by " + owner() + (h ? ", published under the name \"" + h + "\"" : "") + ".");
+  }
+
+  // ---------- letters ----------
+  var LETTERS = {
+    dmca: { tab:"Copyright notice to the site", file:"dmca-notice", addr:true,
+      when:"Send first, to the site’s DMCA, Copyright or Abuse contact (usually linked in the footer).",
+      build: function(){
+        var d = [ L("Subject: DMCA Takedown Notice"), L(""), L("To the Designated Copyright Agent of ", B(v("site"), "site name")), L(""), L("Date: ", date()), L(""),
+          L("I am writing under the Digital Millennium Copyright Act, 17 U.S.C. 512(c)(3), to request removal of material on your service that infringes " + (agent() ? "a copyright I am authorized to enforce." : "my copyright.")), L(""),
+          L("1. Copyrighted work"), workLine() ];
+        if (v("orig")) d.push(L("The original is published at: " + v("orig")));
+        d.push(L("Description:")); d = d.concat(para("desc", 2, "short description of each item"));
+        d = d.concat([ L(""), L("2. Infringing material and where it is") ], list("urls", 3, "page link"));
+        d = d.concat([ L(""), L("3. Requested action"), L("Please remove or disable access to the material at every link above, and act against the uploader under your repeat infringer policy."), L(""),
+          L("4. Statements"), L("I have a good faith belief that the use of the material described above is not authorized by the copyright owner, its agent, or the law."), L(""),
+          L("The information in this notice is accurate, and under penalty of perjury, I am the owner, or am authorized to act on behalf of the owner, of an exclusive right that is allegedly infringed."), L(""),
+          L("5. Contact information") ], contactBlock(true), [ L("") ], sign());
+        return d;
+      }},
+    host: { tab:"Escalation to the host", file:"dmca-notice-host", addr:true,
+      when:"Send if the site hasn’t acted after about 3 business days. A WHOIS or hosting lookup on the domain names the host. If it shows Cloudflare, use Cloudflare’s abuse form, which passes it to the real host.",
+      build: function(){
+        var site = B(v("site"), "site name");
+        var d = [ L("Subject: DMCA Notice: Infringing material on your network (", site, ")"), L(""), L("To the Abuse / Copyright Department of ", B(v("host"), "hosting company")), L(""), L("Date: ", date()), L(""),
+          L("Your customer operating ", site, " is hosting material that infringes " + (agent() ? "a copyright I am authorized to enforce" : "my copyright") + ". I notified the site on ", B(fmt(v("first")), "date"), " and the material has not been removed. I am notifying you as the service provider under 17 U.S.C. 512(c)(3)."), L(""),
+          L("1. Copyrighted work"), workLine() ];
+        if (v("orig")) d.push(L("The original is published at: " + v("orig")));
+        d = d.concat([ L(""), L("2. Infringing material on your network") ], list("urls", 2, "page link"));
+        d = d.concat([ L(""), L("3. Requested action"), L("Please remove or disable access to the material listed above and notify your customer of this complaint."), L(""),
+          L("4. Statements"), L("I have a good faith belief that the use of the material described above is not authorized by the copyright owner, its agent, or the law."), L(""),
+          L("The information in this notice is accurate, and under penalty of perjury, I am the owner, or am authorized to act on behalf of the owner, of an exclusive right that is allegedly infringed."), L(""),
+          L("5. Contact information") ], contactBlock(true), [ L("") ], sign());
+        return d;
+      }},
+    tida: { tab:"Intimate image removal request", file:"intimate-image-removal-request", addr:false,
+      when:"Send to the platform’s removal form or contact. Under the TAKE IT DOWN Act, covered platforms must remove the content within 48 hours of a valid request.",
+      build: function(){
+        var who2 = agent() ? (who() ? who() : { b: LINE, label: "name of the person shown" }) : null;
+        var d = [ L("Subject: Removal request: non-consensual intimate images (TAKE IT DOWN Act, 47 U.S.C. 223a)"), L(""), L("To: ", B(v("site"), "platform name"), " Trust and Safety"), L(""), L("Date: ", date()), L("") ];
+        if (agent()) d.push(L("I am writing as an authorized representative of ", who2, ", the identifiable individual shown in the material below."));
+        else d.push(L("I am the identifiable individual shown in the material below."));
+        d = d.concat([ L("I request removal under your notice and removal process."), L(""), L("1. Where the material is") ], list("urls", 3, "page link"));
+        d = d.concat([ L(""), L("Description, to help you locate it:") ], para("desc", 2, "short description"));
+        d = d.concat([ L(""), L("2. Statement"),
+          L("I have a good faith belief that the intimate visual depictions identified above are not consensual: they were published without " + (agent() ? "the consent of the person shown" : "my consent") + "."),
+          L("Additional information:") ], para("ctx", 1, "how you know it was posted without consent (optional)"));
+        d = d.concat([ L(""), L("3. Requested action"), L("Please remove the material within 48 hours as the Act requires, and make reasonable efforts to remove known identical copies."), L(""),
+          L("4. Contact information") ], contactBlock(false), [ L("") ], sign());
+        return d;
+      }},
+    google: { tab:"Google Search request text", file:"google-removal-request", addr:false,
+      when:"Paste into Google’s intimate image removal form. Google removes results from Search, not the file on the site itself.",
+      build: function(){
+        var d = [ L("Request to remove intimate content from Google Search"), L(""), L("Results to remove (one link per line):") ].concat(list("urls", 3, "page link"));
+        d = d.concat([ L(""), L("Description:") ], para("desc", 1, "short description"), [ L(""),
+          L(sit === "consent" ? "I previously gave permission for this content but have withdrawn it. I no longer consent to it being online." : "This content was shared without " + (agent() ? "the consent of the person shown." : "my consent.")),
+          L(""), L("Name: ", me()), L("Email: ", B(v("email"), "email")), L("Date: ", date()) ]);
+        return d;
+      }},
+    consent: { tab:"Consent withdrawal request", file:"consent-withdrawal-request", addr:false,
+      when:"Send to the site or platform hosting it. Many will honor it; for sites that won’t, use the copyright notice if you own the content.",
+      build: function(){
+        var d = [ L("Subject: Request to remove content: consent withdrawn"), L(""), L("To: ", B(v("site"), "site or platform name")), L(""), L("Date: ", date()), L(""),
+          L(agent() ? "I am writing for " : "I am the person shown in the content listed below. ", agent() ? (who() ? who() : { b: LINE, label: "name of the person shown" }) : "", agent() ? ", the person shown in the content listed below." : ""),
+          L("Consent to this content being online has been withdrawn, and I ask that you remove it."), L(""), L("1. Where it is") ].concat(list("urls", 3, "page link"));
+        d = d.concat([ L(""), L("Description:") ], para("desc", 1, "short description"), [ L(""),
+          L("2. Request"), L("Please remove the content listed above and any copies you host. If any of it shows the person in an intimate or sexual way and was published without consent to that publication, this is also a request under your notice and removal process for the TAKE IT DOWN Act (47 U.S.C. 223a)."), L("") ]);
+        if ($("owncopy").checked) d.push(L("I also own the copyright in this content and have not licensed it to you."), L(""));
+        d = d.concat([ L("3. Contact information") ], contactBlock(false), [ L("") ], sign());
+        return d;
+      }},
+    imp: { tab:"Impersonation report", file:"impersonation-report", addr:false,
+      when:"File through the platform’s impersonation form. This is a policy report, not a copyright claim, so reposted photos need the copyright notice too.",
+      build: function(){
+        var d = [ L("Impersonation report: ", B(v("site"), "platform")), L(""),
+          L("The account ", B(v("fake"), "fake account link", true), " is pretending to be " + (agent() ? "the person I represent" : "me") + ". It uses " + (agent() ? "their" : "my") + " name and photos without permission and is not run by " + (agent() ? "them" : "me") + " or anyone acting for " + (agent() ? "them" : "me") + "."), L(""),
+          L((agent() ? "Their" : "My") + " real accounts are:") ].concat(list("real", 2, "real account link"));
+        d = d.concat([ L(""), L("What the fake account is doing:") ], para("doing", 2, "what it is doing"), [ L(""),
+          L("Please remove the account for impersonation."), L(""), L("Name: ", me()), L("Email: ", B(v("email"), "email")), L("Date: ", date()) ]);
+        return d;
+      }},
+    del: { tab:"Account and content deletion request", file:"deletion-request", addr:false,
+      when:"Send to the site’s support or privacy contact after deleting what you can yourself.",
+      build: function(){
+        var r = v("region"), law = r === "ca" ? "I make this request under the California Consumer Privacy Act, which gives me the right to request deletion of personal information you hold about me." :
+          r === "eu" ? "I make this request under Article 17 of the GDPR (right to erasure)." : "";
+        var d = [ L("Subject: Request to delete my account and content"), L(""), L("To: ", B(v("site"), "site name"), " Support / Privacy"), L(""), L("Date: ", date()), L(""),
+          L("I ask you to delete my account ", B(v("account"), "your username"), " and all content I posted with it, including:") ].concat(list("urls", 2, "page link (optional)"));
+        d.push(L(""), L("Please also remove the content from any copies, caches or backups you control, and confirm when it is done."));
+        if (law) d.push(L(""), L(law));
+        d = d.concat([ L(""), L("Name: ", me()), L("Email: ", B(v("email"), "email")) ], [ L("") ], sign());
+        return d;
+      }}
+  };
+
+  // ---------- situations ----------
+  var S = {
+    leak: { letters:["dmca","host"], fields:["site","date","urls","desc","orig","host","first"],
+      head:"Copyright notices work best here",
+      body:["If you made the photos or videos, you own the copyright, and sites must remove copies posted without your permission when you send a proper notice (the DMCA).","Send to the site first, escalate to its host if it ignores you, and ask search engines to drop the pages so they stop being found."],
+      where:[["Send the copyright notice to the site","Look for DMCA, Copyright or Abuse in the site’s footer."],["Ask Google to delist the pages","Use Google’s <a href=\"https://support.google.com/legal/troubleshooter/1114905\" target=\"_blank\" rel=\"noopener\">copyright removal request</a> the same day. It hides the pages from search while the site responds."],["Escalate to the host after about 3 business days","Use the host notice. Behind Cloudflare? File at <a href=\"https://abuse.cloudflare.com/\" target=\"_blank\" rel=\"noopener\">abuse.cloudflare.com</a>."],["If you sell on a creator platform, report it there too","Many have stolen-content reports and send notices for creators."],["Recheck in 7 days","Resend or escalate anything still up. Keep a list of links, dates and replies."]],
+      attest:"The content is mine, or I’m authorized in writing to act for its owner, and what I’ve written is accurate." },
+    ncii: { letters:["tida","google"], fields:["site","date","urls","desc","ctx"],
+      head:"Platforms now have to act within 48 hours",
+      body:["Since May 19, 2026, the federal TAKE IT DOWN Act requires covered platforms (social media, image and video sites, messaging and gaming platforms) to remove intimate images shared without consent, including AI-made fakes, within 48 hours of a valid request, along with known identical copies.","A valid request needs your signature, enough to find the images, a statement that you believe they’re not consensual, and a way to contact you. The notice here includes all four."],
+      where:[["Send the removal request to the platform","Use its intimate image or non-consensual content report form, or its trust and safety contact."],["Ask Google to remove the results","Paste the Google text into <a href=\"https://reportcontent.google.com/forms/ncii\" target=\"_blank\" rel=\"noopener\">Google’s intimate image removal form</a>."],["Block re-uploads with StopNCII","At <a href=\"https://stopncii.org/\" target=\"_blank\" rel=\"noopener\">StopNCII.org</a> (18 and over in the image), a fingerprint is made on your device and shared with partner platforms. The image isn’t uploaded."],["No action after 48 hours?","File a complaint with the FTC at <a href=\"https://takeitdown.ftc.gov\" target=\"_blank\" rel=\"noopener\">takeitdown.ftc.gov</a>."],["If you also own the photos","A copyright notice is another route for sites that aren’t covered platforms. Choose “My content was stolen or leaked” above."]],
+      attest:"I’m the person shown, or authorized to act for them, and I believe in good faith that this was published without consent." },
+    consent: { letters:["consent","google","dmca"], fields:["site","date","urls","desc","orig","owncopy"],
+      head:"Changing your mind is allowed, and some routes still work",
+      body:["Google’s policy says permission to share intimate content is an ongoing choice: if you gave permission and later changed your mind, you can still ask Google to remove it.","Sites are another matter. A site you posted on yourself usually lets you delete it. A site you never gave it to can be sent a copyright notice if you own the content. If you signed a release or sold the rights (for example to a studio), removal depends on that contract, and a lawyer can tell you where you stand."],
+      where:[["Delete what you control","Remove posts and close accounts you own first."],["Send the withdrawal request to sites hosting it","Many will honor it even when they don’t have to."],["Ask Google to remove the results","Use <a href=\"https://reportcontent.google.com/forms/ncii\" target=\"_blank\" rel=\"noopener\">Google’s intimate image removal form</a>; it accepts withdrawn consent."],["Site refuses and you own the content?","Send the copyright notice (tick the box in step 3 first)."],["Block re-uploads","<a href=\"https://stopncii.org/\" target=\"_blank\" rel=\"noopener\">StopNCII.org</a> works for adults in intimate images, whatever the original consent."]],
+      attest:"I’m the person shown, or authorized to act for them, and what I’ve written is accurate." },
+    imp: { letters:["imp"], fields:["site","date","fake","real","doing"],
+      head:"Impersonation is a platform rule, not a copyright claim",
+      body:["Every major platform bans accounts pretending to be someone else. Report it through the platform’s impersonation form; they may ask for ID to confirm it’s you.","If the fake account reposts your photos, send a copyright notice too, so the images come down even if the account stays."],
+      where:[["File the impersonation report","Find “Report”, then “Pretending to be someone” or similar, on the fake profile."],["Post a short note on your real accounts","Tell followers which accounts are really yours."],["Reposted photos?","Choose “My content was stolen or leaked” above and send a copyright notice."]],
+      attest:"I’m the person being impersonated, or authorized to act for them, and what I’ve written is accurate." },
+    own: { letters:["del"], fields:["site","date","urls","account","region"],
+      head:"Start with what you control",
+      body:["Delete posts and close accounts you own first. Then ask the site to delete anything left, including copies and backups.","Once a page is gone, search engines drop it over time. Google also has a tool for removing outdated pages from results faster."],
+      where:[["Delete posts, then the account","Most sites have both in their settings."],["Send the deletion request","For anything you can’t delete yourself."],["Ask search engines to refresh","Once the page is gone, request removal of the outdated result."],["Reposted elsewhere?","If someone copied your content to another site, choose “My content was stolen or leaked” or “I agreed once” above."]],
+      attest:"This is my account and content, and what I’ve written is accurate." }
+  };
+
+  // ---------- render ----------
+  function pieceText(p){ return typeof p === "string" ? p : p.b + (p.label ? " (" + p.label + ")" : ""); }
+  function docText(d){ return d.map(function(l){ return l.map(pieceText).join(""); }).join("\n"); }
+
+  function choose(s){
+    sit = s;
+    document.querySelectorAll(".sit").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.s === s ? "true" : "false"); });
+    $("minorCard").hidden = s !== "minor"; $("flow").hidden = s === "minor";
+    if (s === "minor") { $("minorCard").scrollIntoView({ behavior:"smooth", block:"start" }); return; }
+    var c = S[s];
+    $("explain").innerHTML = "";
+    var h = document.createElement("h2"); h.id = "hx"; h.textContent = c.head; $("explain").appendChild(h);
+    c.body.forEach(function(t){ var p = document.createElement("p"); p.className = "hint"; p.style.margin = ".5rem 0 0"; p.textContent = t; $("explain").appendChild(p); });
+    var all = ["site","date","urls","desc","orig","host","first","fake","real","doing","account","state","owncopy","ctx"];
+    all.forEach(function(f){ document.querySelectorAll(".f-" + f).forEach(function(el){ el.hidden = c.fields.indexOf(f) < 0 && !(f === "state" && c.fields.indexOf("region") >= 0); }); });
+    var tabs = $("tabs"); tabs.innerHTML = "";
+    c.letters.forEach(function(k, i){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = LETTERS[k].tab; b.dataset.k = k;
+      b.addEventListener("click", function(){ pickLetter(k); }); tabs.appendChild(b);
+    });
+    var w = $("where"); w.innerHTML = "";
+    c.where.forEach(function(x){ var li = document.createElement("li"); var t = document.createElement("h3"); t.textContent = x[0]; var p = document.createElement("p"); p.innerHTML = x[1]; li.appendChild(t); li.appendChild(p); w.appendChild(li); });
+    $("attestText").textContent = c.attest; $("attest").checked = false;
+    pickLetter(c.letters[0]);
+    $("explain").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  function pickLetter(k){
+    cur = k;
+    document.querySelectorAll("#tabs button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.k === k ? "true" : "false"); });
+    $("when").textContent = LETTERS[k].when;
+    document.querySelectorAll(".need-address").forEach(function(el){ el.hidden = !LETTERS[k].addr; });
+    $("status").textContent = ""; render();
+  }
+
+  function render(){
+    if (!cur) return;
+    document.querySelectorAll(".agent-only").forEach(function(el){ el.hidden = !agent(); });
+    var d = LETTERS[cur].build(), out = $("out"); out.textContent = "";
+    var blanks = 0;
+    d.forEach(function(l, i){
+      l.forEach(function(p){
+        if (typeof p === "string") out.appendChild(document.createTextNode(p));
+        else { if (p.label && !/optional/.test(p.label)) blanks++; var s = document.createElement("span"); s.className = "blank"; s.textContent = pieceText(p); out.appendChild(s); }
+      });
+      if (i < d.length - 1) out.appendChild(document.createTextNode("\n"));
+    });
+    $("progress").textContent = blanks ? blanks + " blank" + (blanks === 1 ? "" : "s") + " left. They print as lines you can fill in by hand." : "Everything is filled in. Read it through once before sending.";
+    var ok = $("attest").checked; $("pdf").disabled = !ok; $("copy").disabled = !ok;
+  }
+
+  // a hidden field for extra NCII context
+  (function(){
+    var lab = document.createElement("label"); lab.className = "full f-ctx";
+    lab.innerHTML = "<b>Anything that shows it was posted without consent (optional)</b><textarea id=\"ctx\" placeholder=\"For example: posted by an ex after we split up; I never shared these publicly.\"></textarea>";
+    document.querySelector(".f-desc").after(lab);
+  })();
+
+  // ---------- PDF ----------
+  function fname(){ var t = new Date(); return LETTERS[cur].file + "-" + t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0") + ".pdf"; }
+  function buildPdf(){
+    var jsPDF = window.jspdf && window.jspdf.jsPDF; if (!jsPDF) throw new Error("nolib");
+    var doc = new jsPDF({ unit:"pt", format:"letter" }), M = 64, W = doc.internal.pageSize.getWidth() - M*2, H = doc.internal.pageSize.getHeight(), y = M;
+    var text = docText(LETTERS[cur].build()).replace(/[‘’]/g,"'").replace(/[“”]/g,'"');
+    doc.setFontSize(11);
+    text.split("\n").forEach(function(line, i){
+      doc.setFont("helvetica", (i === 0 || /^\d\. [A-Z]/.test(line) && line.length < 60) ? "bold" : "normal");
+      (line ? doc.splitTextToSize(line, W) : [""]).forEach(function(w){ if (y > H - M) { doc.addPage(); y = M; } doc.text(w, M, y); y += 15; });
+    });
+    var n = doc.getNumberOfPages();
+    for (var p = 1; p <= n; p++) { doc.setPage(p); doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(120); doc.text("Page " + p + " of " + n, M, H - 30); }
+    return doc;
+  }
+  var downloads = null;
+  try { if (window.claude && window.claude.use) window.claude.use("downloads").then(function(d){ downloads = d; }, function(){}); } catch(e){}
+  $("pdf").addEventListener("click", function(){
+    var st = $("status"), btn = this, doc; st.className = ""; st.textContent = "";
+    try { doc = buildPdf(); } catch(e){ st.className = "err"; st.textContent = "The PDF tool didn’t load. Check your connection and reload, or use Copy the text."; return; }
+    var name = fname(); btn.disabled = true;
+    if (downloads) {
+      downloads.save({ filename:name, data:doc.output("blob") }).then(function(){ st.textContent = "Saved " + name + "."; },
+        function(err){ st.className = "err"; st.textContent = err && err.code === "declined" ? "Download cancelled." : "This view can’t save files. Open the page in your browser, or use Copy the text."; })
+        .then(function(){ btn.disabled = false; });
+    } else {
+      try { doc.save(name); st.textContent = "Saved " + name + "."; } catch(e){ st.className = "err"; st.textContent = "Couldn’t save here. Use Copy the text instead."; }
+      btn.disabled = false;
+    }
+  });
+  $("copy").addEventListener("click", function(){
+    var st = $("status"); st.className = "";
+    function fb(){ var r = document.createRange(); r.selectNodeContents($("out")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); st.textContent = "Notice selected. Press Ctrl+C or Cmd+C to copy."; }
+    try { navigator.clipboard.writeText(docText(LETTERS[cur].build())).then(function(){ st.textContent = "Copied. Paste it into the email or form."; }, fb); } catch(e){ fb(); }
+  });
+
+  // ---------- wire ----------
+  var t = new Date(); $("date").value = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
+  document.querySelectorAll(".sit").forEach(function(b){ b.addEventListener("click", function(){ choose(b.dataset.s); }); });
+  document.addEventListener("input", render); document.addEventListener("change", render);
+})();
+</script>
+</body>
+</html>
